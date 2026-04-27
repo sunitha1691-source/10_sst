@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resources Quiz Game</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial;text-align:center;background:linear-gradient(45deg,#4b0082,#ff69b4);color:#fff;}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px;}
+.block{padding:20px;background:#fff;color:#000;border-radius:10px;cursor:pointer;}
+#quizBox{display:none;margin-top:20px;}
+button{padding:10px;margin:5px;border:none;border-radius:6px;cursor:pointer;}
+#timer{font-size:20px;color:yellow;}
+</style>
+</head>
+<body>
+<h1>🌍 Resources Quiz Block Game</h1>
+<div id="timer">Time: 60</div>
+<div id="grid"></div>
+<div id="quizBox">
+<h3 id="question"></h3>
+<div id="options"></div>
+<button onclick="submitAnswer()">Submit</button>
+</div>
+<canvas id="chart" width="400" height="200"></canvas>
+<div id="result"></div>
+
+<script>
+const questions=[
+{q:"Resource which can be renewed?",o:["Solar","Coal","Petrol","Gas"],a:0,exp:"Solar is renewable"},
+{q:"Non-renewable resource?",o:["Coal","Sun","Wind","Water"],a:0,exp:"Coal takes millions of years"},
+{q:"Sustainable development means?",o:["Future care","Only present","Waste","None"],a:0,exp:"It protects future needs"},
+// add up to 40
+];
+while(questions.length<40){questions.push({q:"Sample Q"+questions.length,o:["A","B","C","D"],a:0,exp:"Explanation"});}
+
+let current=-1,answers=[],time=60,timer;
+
+const grid=document.getElementById('grid');
+questions.forEach((_,i)=>{
+let b=document.createElement('div');b.className='block';b.innerText=i+1;
+b.onclick=()=>startQ(i);
+grid.appendChild(b);
+});
+
+function startQ(i){
+current=i;document.getElementById('quizBox').style.display='block';
+let q=questions[i];
+document.getElementById('question').innerText=q.q;
+let optHTML='';
+q.o.forEach((opt,idx)=>{optHTML+=`<button onclick="select(${idx})">${opt}</button>`});
+document.getElementById('options').innerHTML=optHTML;
+startTimer();
+}
+
+let selected=-1;
+function select(i){selected=i;}
+
+function startTimer(){
+time=60;clearInterval(timer);
+timer=setInterval(()=>{
+time--;document.getElementById('timer').innerText="Time: "+time;
+if(time==0){answers[current]=null;clearInterval(timer);alert("Time up!");}
+},1000);
+}
+
+function submitAnswer(){
+clearInterval(timer);
+answers[current]=selected;
+document.getElementById('quizBox').style.display='none';
+selected=-1;
+}
+
+function finish(){
+let correct=0,wrong=0,un=0;
+questions.forEach((q,i)=>{
+if(answers[i]==undefined||answers[i]==null)un++;
+else if(answers[i]==q.a)correct++;
+else wrong++;
+});
+
+let ctx=document.getElementById('chart');
+new Chart(ctx,{type:'bar',data:{labels:['Correct','Wrong','Unanswered'],datasets:[{data:[correct,wrong,un]}]}});
+
+let review="";
+questions.forEach((q,i)=>{
+review+=`Q${i+1}: ${q.q} | Ans: ${q.o[q.a]} | ${q.exp}\n`;
+});
+
+document.getElementById('result').innerText=`Score: ${correct}/40\n${review}\n\nDid you know? Sustainable use of resources saves Earth!`;
+}
+
+let finishBtn=document.createElement('button');
+finishBtn.innerText="Finish Quiz";
+finishBtn.onclick=finish;
+document.body.appendChild(finishBtn);
+</script>
+</body>
+</html>
